@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mr.RezAiv3</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Navigasi">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 4h22v17l-6 7H5z" fill="currentColor"/><path d="M11 11h10M11 16h6" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span class="brand-name">Mr.RezAiv3</span>
+    </div>
+    <button class="btn-new" id="newChat" type="button"><span data-ico="plus"></span>Obrolan baru</button>
+    <nav class="chats" id="chatList" aria-label="Riwayat obrolan"></nav>
+    <div class="side-foot">
+      <button class="side-btn" id="openSkills" type="button"><span data-ico="skill"></span><span>Skill</span><span class="count" id="skillCount"></span></button>
+      <button class="side-btn" id="openSettings" type="button"><span data-ico="gear"></span><span>Pengaturan</span></button>
+      <button class="side-btn" id="logoutBtn" type="button" hidden><span data-ico="logout"></span><span>Keluar</span></button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main" id="main">
+    <header class="top">
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Buka menu"><span data-ico="menu"></span></button>
+      <label class="model-pick">
+        <span class="sr">Model</span>
+        <select id="modelSelect"></select>
+      </label>
+      <span class="top-title" id="topTitle"></span>
+    </header>
+
+    <div class="stream" id="stream" role="log" aria-live="polite">
+      <section class="welcome" id="welcome">
+        <h1>Mau mengerjakan apa?</h1>
+        <p class="lead">Tanya apa saja, atau lampirkan data, gambar, dan video untuk dianalisis.</p>
+        <div class="notice" id="noKeys" hidden>Belum ada API key di server. Isi file <code>.env</code> (lihat README), lalu restart server.</div>
+        <ul class="starts">
+          <li><button type="button" data-start="data"><span data-ico="data"></span><span><strong>Analisis data</strong><small>CSV, Excel, atau JSON: profil kolom, anomali, saran langkah.</small></span></button></li>
+          <li><button type="button" data-start="video"><span data-ico="video"></span><span><strong>Analisis video</strong><small>Video dipecah jadi frame, lalu dibaca oleh model.</small></span></button></li>
+          <li><button type="button" data-start="skill"><span data-ico="skill"></span><span><strong>Buat skill sendiri</strong><small>Tulis SKILL.md atau unggah, lalu aktifkan untuk semua obrolan.</small></span></button></li>
+          <li><button type="button" data-start="ask"><span data-ico="chat"></span><span><strong>Tanya apa saja</strong><small>Ganti model Claude, ChatGPT, atau Gemini kapan saja.</small></span></button></li>
+        </ul>
+      </section>
+      <div class="messages" id="messages"></div>
+    </div>
+
+    <footer class="dock">
+      <div class="skillbar" id="skillBar" aria-label="Skill"></div>
+      <div class="composer" id="composer">
+        <div class="tray" id="tray"></div>
+        <textarea id="input" rows="1" placeholder="Tulis pesan, atau lampirkan data, gambar, atau video" aria-label="Pesan"></textarea>
+        <div class="row">
+          <button class="icon-btn" id="attachBtn" type="button" aria-label="Lampirkan file"><span data-ico="clip"></span></button>
+          <input type="file" id="fileInput" multiple hidden>
+          <span class="hint" id="hint"></span>
+          <button class="send" id="sendBtn" type="button" aria-label="Kirim"><span data-ico="send"></span></button>
+        </div>
+      </div>
+      <p class="fine">Mr.RezAiv3 bisa keliru. Periksa kembali hal yang penting.</p>
+    </footer>
+  </main>
+</div>
+
+<dialog id="skillsDlg" class="dlg" aria-labelledby="skillsTitle">
+  <div class="dlg-head">
+    <h2 id="skillsTitle">Skill</h2>
+    <button class="icon-btn" type="button" data-close aria-label="Tutup"><span data-ico="close"></span></button>
+  </div>
+  <p class="dlg-note">Skill adalah file <code>SKILL.md</code> berisi instruksi khusus. Skill yang aktif dikirim bersama setiap pesan.</p>
+  <div class="dlg-actions">
+    <button class="btn primary" id="skillNew" type="button">Skill baru</button>
+    <button class="btn" id="skillUpload" type="button">Unggah SKILL.md</button>
+    <input type="file" id="skillFile" accept=".md,text/markdown,text/plain" multiple hidden>
+  </div>
+  <ul class="skill-list" id="skillList"></ul>
+  <p class="dlg-foot" id="skillBudget"></p>
+</dialog>
+
+<dialog id="skillEditDlg" class="dlg wide" aria-labelledby="skillEditTitle">
+  <div class="dlg-head">
+    <h2 id="skillEditTitle">Skill baru</h2>
+    <button class="icon-btn" type="button" data-close aria-label="Tutup"><span data-ico="close"></span></button>
+  </div>
+  <label class="field">
+    <span>Mulai dari template</span>
+    <select id="skillTpl"></select>
+  </label>
+  <label class="field">
+    <span>Isi SKILL.md</span>
+    <textarea id="skillRaw" class="mono" rows="16" spellcheck="false"></textarea>
+  </label>
+  <p class="err-line" id="skillErr" role="alert"></p>
+  <div class="dlg-actions end">
+    <button class="btn" type="button" data-close>Batal</button>
+    <button class="btn primary" id="skillSave" type="button">Simpan skill</button>
+  </div>
+</dialog>
+
+<dialog id="settingsDlg" class="dlg" aria-labelledby="setTitle">
+  <div class="dlg-head">
+    <h2 id="setTitle">Pengaturan</h2>
+    <button class="icon-btn" type="button" data-close aria-label="Tutup"><span data-ico="close"></span></button>
+  </div>
+  <fieldset class="field">
+    <legend>Tema</legend>
+    <label class="radio"><input type="radio" name="theme" value="auto"> Ikuti perangkat</label>
+    <label class="radio"><input type="radio" name="theme" value="light"> Terang</label>
+    <label class="radio"><input type="radio" name="theme" value="dark"> Gelap</label>
+  </fieldset>
+  <label class="field">
+    <span>Jumlah frame per video</span>
+    <select id="setFrames"><option>4</option><option>6</option><option>8</option><option>12</option><option>16</option></select>
+  </label>
+  <label class="field">
+    <span>Instruksi kustom untuk semua obrolan</span>
+    <textarea id="setCustom" rows="4" placeholder="Contoh: Panggil saya Rez. Jawab singkat dan pakai contoh."></textarea>
+  </label>
+  <div class="dlg-actions">
+    <button class="btn danger" id="clearAll" type="button">Hapus semua obrolan</button>
+  </div>
+  <p class="dlg-foot">Obrolan dan skill disimpan di browser ini saja.</p>
+</dialog>
+
+<dialog id="loginDlg" class="dlg" aria-labelledby="loginTitle">
+  <form method="dialog" id="loginForm">
+    <div class="dlg-head"><h2 id="loginTitle">Masuk ke Mr.RezAiv3</h2></div>
+    <label class="field">
+      <span>Kode akses</span>
+      <input type="password" id="loginCode" autocomplete="current-password">
+    </label>
+    <p class="err-line" id="loginErr" role="alert"></p>
+    <div class="dlg-actions end"><button class="btn primary" type="submit">Masuk</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/lib.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
