@@ -1,0 +1,11 @@
+{
+  "name": "mr-rezaiv3",
+  "version": "1.0.0",
+  "description": "Mr.RezAiv3 - asisten AI web multi-model (Claude, ChatGPT, Gemini) dengan skill SKILL.md, analisis data dan video",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/lib.test.js && node test/server.test.js"
+  }
+}
